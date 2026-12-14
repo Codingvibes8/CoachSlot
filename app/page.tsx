@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarCheck2, Clock3, MapPin, ShieldCheck, Sparkles, Star } from "lucide-react";
 
 import { BookingExperience } from "@/components/site/booking-experience";
+import { HeroStarfield } from "@/components/site/hero-starfield";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
@@ -97,8 +98,9 @@ export default async function StorefrontPage() {
 
       <main>
         {/* Hero */}
-        <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl items-center px-8 py-12 sm:py-16 lg:py-10">
-          <div className="grid w-full items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 xl:gap-16">
+        <section className="relative isolate overflow-hidden">
+          <HeroStarfield />
+          <div className="relative mx-auto grid min-h-[calc(100svh-4rem)] w-full max-w-6xl items-center gap-10 px-8 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:py-10 xl:gap-16">
             <div className="animate-rise">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="success" className="gap-2">

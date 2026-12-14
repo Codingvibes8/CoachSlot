@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import type { Booking, Service, TrainerSettings } from "@/lib/db/schema";
 import { emailEnabled, env } from "@/lib/env";
 import { buildIcs, icsToBase64, type IcsEventInput } from "@/lib/ics";
-import { formatFullDateTime } from "@/lib/time";
+import { addDaysToIsoDate, formatFullDateTime, localDateString } from "@/lib/time";
 import { formatMoney } from "@/lib/utils";
 
 const BRAND = {
@@ -227,9 +227,13 @@ export async function sendBookingConfirmedEmail(
   const trainerTime = formatFullDateTime(booking.startTimeUtc, settings.timezone);
   const manage = manageUrl(booking.manageToken);
 
+  const sessionDate = localDateString(booking.startTimeUtc, settings.timezone);
+  const tomorrow = addDaysToIsoDate(localDateString(new Date(), settings.timezone), 1);
+  const reminderDay = sessionDate === tomorrow ? "Tomorrow" : "Coming up";
+
   const subject =
     kind === "reminder"
-      ? `Tomorrow: ${service.title} with ${settings.name}`
+      ? `${reminderDay}: ${service.title} with ${settings.name}`
       : kind === "rescheduled"
         ? `Moved: ${service.title} is now ${trainerTime}`
         : `You're booked: ${service.title} · ${trainerTime}`;

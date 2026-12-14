@@ -13,9 +13,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Hourly cron:
- *  - releases stale 10-minute checkout holds
- *  - emails a reminder for confirmed sessions starting in ~24 hours
+ * Cron: releases stale 10-minute checkout holds and emails reminders for
+ * confirmed sessions due in ~24 hours.
+ *
+ * The due window is `24h ± CRON_INTERVAL_HOURS / 2`, so it adapts to the
+ * scheduler cadence:
+ *   - daily (Vercel Hobby)     → reminders 12–36 hours before the session
+ *   - hourly (Pro / external)  → reminders 23.5–24.5 hours before
  *
  * Protect with `Authorization: Bearer $CRON_SECRET` (Vercel Cron sends this
  * automatically) or `x-cron-secret`.
@@ -28,8 +32,10 @@ export async function GET(request: Request) {
   const now = new Date();
   const released = await releaseExpiredHolds();
 
-  const windowStart = new Date(now.getTime() + 23 * 60 * 60_000);
-  const windowEnd = new Date(now.getTime() + 25 * 60 * 60_000);
+  const halfWindowMs = (env.CRON_INTERVAL_HOURS * 60 * 60_000) / 2;
+  const targetMs = now.getTime() + 24 * 60 * 60_000;
+  const windowStart = new Date(targetMs - halfWindowMs);
+  const windowEnd = new Date(targetMs + halfWindowMs);
 
   const due = await db
     .select({ id: bookings.id, startTimeUtc: bookings.startTimeUtc })
@@ -68,6 +74,7 @@ export async function GET(request: Request) {
     dueReminders: due.length,
     remindersSent,
     failures,
+    intervalHours: env.CRON_INTERVAL_HOURS,
     window: { start: windowStart.toISOString(), end: windowEnd.toISOString() },
   });
 }

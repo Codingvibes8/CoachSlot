@@ -24,6 +24,10 @@ const envSchema = z.object({
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: z.string().default("CoachSlot <bookings@coachslot.app>"),
   CRON_SECRET: optionalString,
+  CRON_INTERVAL_HOURS: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.coerce.number().int().min(1).max(24).default(24),
+  ),
   GOOGLE_CLIENT_ID: optionalString,
   GOOGLE_CLIENT_SECRET: optionalString,
   TRAINER_NOTIFICATION_EMAIL: optionalEmail,

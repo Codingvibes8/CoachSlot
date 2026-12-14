@@ -30,8 +30,7 @@ export async function createManualBookingAction(
 
   const parsed = manualBookingSchema.safeParse({
     serviceId: formData.get("serviceId"),
-    date: formData.get("date"),
-    time: formData.get("time"),
+    startTimeUtc: formData.get("startTimeUtc"),
     clientName: formData.get("clientName"),
     clientEmail: formData.get("clientEmail"),
     clientPhone: formData.get("clientPhone") ?? "",

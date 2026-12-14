@@ -23,7 +23,6 @@ import { fetchGoogleBusyIntervals } from "@/lib/google-calendar";
 import { getTrainerSettings, lockTrainerRow } from "@/lib/settings";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { generateManageToken, holdExpiryFrom } from "@/lib/tokens";
-import { zonedDateTimeToUtc } from "@/lib/time";
 
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -308,8 +307,7 @@ export async function createGuestBooking(input: {
 
 export async function createManualBooking(input: {
   serviceId: string;
-  date: string;
-  time: string;
+  startTimeUtc: string;
   clientName: string;
   clientEmail: string;
   clientPhone?: string;
@@ -321,7 +319,7 @@ export async function createManualBooking(input: {
 
   if (!service) throw new BookingError("SERVICE_NOT_FOUND", "That service does not exist.", 404);
 
-  const start = zonedDateTimeToUtc(input.date, input.time, settings.timezone);
+  const start = new Date(input.startTimeUtc);
   if (Number.isNaN(start.getTime())) {
     throw new BookingError("INVALID_TIME", "That date and time are not valid.", 400);
   }

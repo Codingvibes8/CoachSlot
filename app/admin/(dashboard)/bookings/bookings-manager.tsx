@@ -525,7 +525,7 @@ function ManualBookingDialog({
 
         <form key={state.status === "success" ? "reset" : "form"} action={action} className="space-y-4">
           <input type="hidden" name="sendEmail" value={sendEmail ? "true" : "false"} />
-          <input type="hidden" name="time" value={startTime} />
+          <input type="hidden" name="startTimeUtc" value={startTime} />
 
           <div className="space-y-2">
             <Label>Service</Label>

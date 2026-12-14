@@ -130,8 +130,7 @@ export const availabilityOverrideSchema = z
 
 export const manualBookingSchema = z.object({
   serviceId: z.string().uuid(),
-  date: isoDateSchema,
-  time: hhmm,
+  startTimeUtc: z.string().datetime({ offset: true, message: "Pick a start time" }),
   clientName: z.string().trim().min(2).max(120),
   clientEmail: z.string().trim().toLowerCase().email().max(200),
   clientPhone: z.preprocess(emptyToUndefined, z.string().trim().max(40).optional()),

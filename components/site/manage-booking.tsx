@@ -51,8 +51,6 @@ type ServiceState = {
 
 type Slot = { startTimeUtc: string; endTimeUtc: string; label: string; labelWithZone: string };
 
-const DAY_COUNT = 42;
-
 function addDays(date: string, days: number) {
   const value = new Date(`${date}T00:00:00Z`);
   value.setUTCDate(value.getUTCDate() + days);
@@ -79,7 +77,7 @@ export function ManageBooking({
   const [status, setStatus] = useState<BookingState["status"]>(booking.status);
   const [startTimeUtc, setStartTimeUtc] = useState(booking.startTimeUtc);
   const [endTimeUtc, setEndTimeUtc] = useState(booking.endTimeUtc);
-  const [refundIssued, setRefundIssued] = useState(booking.refundIssued);
+  const [, setRefundIssued] = useState(booking.refundIssued);
   const [panel, setPanel] = useState<"none" | "reschedule" | "cancel">("none");
   const [banner, setBanner] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 

@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth-guard";
 import { getDayAvailability, ServiceNotFoundError } from "@/lib/availability";

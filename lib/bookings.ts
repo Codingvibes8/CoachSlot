@@ -315,9 +315,7 @@ export async function createManualBooking(input: {
   clientPhone?: string;
   intakeNotes?: string;
   status: "CONFIRMED" | "COMPLETED";
-  now?: Date;
 }): Promise<{ booking: Booking; service: Service }> {
-  const now = input.now ?? new Date();
   const settings = await getTrainerSettings();
   const service = await getServiceById(input.serviceId);
 

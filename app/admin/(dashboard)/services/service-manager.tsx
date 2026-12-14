@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, MapPin, MoreHorizontal, Pencil, Plus, Trash2, Video } from "lucide-react";
+import { Clock, MapPin, Pencil, Plus, Trash2, Video } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { idleState, type ActionState } from "@/lib/action-state";
+import { idleState } from "@/lib/action-state";
 import { cn, formatMoney } from "@/lib/utils";
 
 import { deleteService, saveService, setServiceActive } from "./actions";

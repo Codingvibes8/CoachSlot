@@ -20,7 +20,6 @@ import { toast } from "sonner";
 
 import { ActionToast, FieldError } from "@/components/admin/action-toast";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

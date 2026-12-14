@@ -1,9 +1,8 @@
 "use client";
 
-import { CalendarOff, Plus, Trash2, X } from "lucide-react";
+import { CalendarOff, Plus, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 
 import { ActionToast } from "@/components/admin/action-toast";
 import { Button } from "@/components/ui/button";
@@ -76,7 +75,6 @@ export function AvailabilityEditor({
               key={day}
               day={day}
               dayOfWeek={index}
-              timezone={timezone}
               rules={rules.filter((rule) => rule.dayOfWeek === index)}
             />
           ))}
@@ -170,12 +168,10 @@ function DayRow({
   day,
   dayOfWeek,
   rules,
-  timezone,
 }: {
   day: string;
   dayOfWeek: number;
   rules: Rule[];
-  timezone: string;
 }) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);

@@ -1,12 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { bookings, services } from "@/lib/db/schema";
 import { and, desc, eq, gt, gte, inArray, lt, sql } from "drizzle-orm";
-import { formatTimeLabel, localDateString, startOfLocalDayUtc } from "@/lib/time";
+import { localDateString, startOfLocalDayUtc } from "@/lib/time";
 import type { Booking, Service, TrainerSettings } from "@/lib/db/schema";
 
 export type AdminBookingRow = { booking: Booking; service: Service };

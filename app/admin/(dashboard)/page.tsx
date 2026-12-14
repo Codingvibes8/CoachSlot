@@ -3,7 +3,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   CalendarDays,
-  CircleDollarSign,
+  CirclePoundSterling,
   Clock3,
   Layers,
   Plus,
@@ -79,7 +79,7 @@ export default async function AdminOverviewPage() {
           label="Booked value"
           value={formatMoney(data.weekValueCents)}
           hint="next 7 days"
-          icon={CircleDollarSign}
+          icon={CirclePoundSterling}
           accent
         />
         <StatCard

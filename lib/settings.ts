@@ -13,10 +13,10 @@ export async function getTrainerSettings(): Promise<TrainerSettings> {
     .insert(trainerSettings)
     .values({
       id: 1,
-      name: "Coach",
+      name: "Brad Hamstead",
       headline: "Personal training that meets you where you are",
       bio: "Set up your trainer profile in the admin dashboard.",
-      timezone: "America/New_York",
+      timezone: "Europe/London",
     })
     .onConflictDoNothing()
     .returning();

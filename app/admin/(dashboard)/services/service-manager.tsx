@@ -47,7 +47,7 @@ type ServiceItem = {
 };
 
 const DURATIONS = [15, 30, 45, 60, 90];
-const CURRENCIES = ["usd", "eur", "gbp", "cad", "aud"];
+const CURRENCIES = ["gbp", "usd", "eur", "cad", "aud"];
 
 export function ServiceManager({ services, timezone }: { services: ServiceItem[]; timezone: string }) {
   const [editing, setEditing] = useState<ServiceItem | "new" | null>(null);
@@ -279,10 +279,10 @@ function ServiceDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="priceDollars">Price</Label>
+              <Label htmlFor="pricePounds">Price (£)</Label>
               <Input
-                id="priceDollars"
-                name="priceDollars"
+                id="pricePounds"
+                name="pricePounds"
                 type="number"
                 min="0"
                 step="0.01"
@@ -290,12 +290,12 @@ function ServiceDialog({
                 defaultValue={((service?.priceCents ?? 0) / 100).toFixed(2)}
                 required
               />
-              <FieldError errors={state.fieldErrors?.priceDollars} />
+              <FieldError errors={state.fieldErrors?.pricePounds} />
             </div>
 
             <div className="space-y-2">
               <Label>Currency</Label>
-              <Select name="currency" defaultValue={service?.currency ?? "usd"}>
+              <Select name="currency" defaultValue={service?.currency ?? "gbp"}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

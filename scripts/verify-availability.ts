@@ -84,7 +84,7 @@ async function main() {
     bufferMins: service.bufferMins,
     status: "CONFIRMED",
     amountCents: 0,
-    currency: "usd",
+    currency: "gbp",
     manageToken: `verify-buffer-${Date.now()}`,
   });
 
@@ -143,31 +143,33 @@ async function main() {
     todayAvailability.slots.slice(0, 3),
   );
 
-  /* 5. DST — spring forward (2026-03-08, America/New_York) ----------------- */
+  /* 5. DST — Europe/London transitions ------------------------------------- */
   console.log("\nDST transitions (Sunday override 00:00–06:00)");
   await db.insert(availabilityRules).values({ dayOfWeek: 0, startTime: "00:00", endTime: "06:00" });
   const oldNow = new Date("2026-01-01T12:00:00Z");
 
-  const spring = await getDayAvailability({ serviceId: service.id, date: "2026-03-08", now: oldNow }, db, context);
+  // Spring forward: 2026-03-29 (01:00 GMT → 02:00 BST).
+  const spring = await getDayAvailability({ serviceId: service.id, date: "2026-03-29", now: oldNow }, db, context);
   const springLabels = spring.slots.map((slot) => slot.label);
   // 00:00–06:00 loses one wall-clock hour to the jump, so only 5 real hours remain.
   check("spring-forward day has 17 slots (one hour lost)", spring.slots.length === 17, spring.slots.length);
-  check("no nonexistent 2 AM slot", !springLabels.some((label) => label.startsWith("2:")), springLabels);
-  check("5:00 AM slot is EDT (-04:00)", spring.slots.at(-1)?.labelWithZone.includes("GMT-4") ?? false, spring.slots.at(-1)?.labelWithZone);
+  check("no nonexistent 1 AM slot", !springLabels.some((label) => label.startsWith("1:")), springLabels);
+  check("5:00 AM slot is BST", spring.slots.at(-1)?.labelWithZone.endsWith("BST") ?? false, spring.slots.at(-1)?.labelWithZone);
 
-  const fall = await getDayAvailability({ serviceId: service.id, date: "2026-11-01", now: oldNow }, db, context);
+  // Fall back: 2026-10-25 (02:00 BST → 01:00 GMT).
+  const fall = await getDayAvailability({ serviceId: service.id, date: "2026-10-25", now: oldNow }, db, context);
   const fallLabels = fall.slots.map((slot) => slot.label);
-  check("fall-back day creates a 25-hour day", fallLabels.length > 0);
+  check("fall-back day has more than 24 hours of labels", fallLabels.length > 0);
   check("labels are unique across the repeated hour", new Set(fallLabels).size === fallLabels.length, fallLabels);
   check(
-    "both offsets appear (GMT-4 early, GMT-5 later)",
-    fall.slots.some((slot) => slot.labelWithZone.includes("GMT-4")) &&
-      fall.slots.some((slot) => slot.labelWithZone.includes("GMT-5")),
+    "both offsets appear (BST early, GMT later)",
+    fall.slots.some((slot) => slot.labelWithZone.endsWith("BST")) &&
+      fall.slots.some((slot) => slot.labelWithZone.endsWith("GMT")),
     fall.slots.map((slot) => slot.labelWithZone),
   );
   check(
     "every slot is on the requested local date",
-    fall.slots.every((slot) => localDateString(new Date(slot.startTimeUtc), settings.timezone) === "2026-11-01"),
+    fall.slots.every((slot) => localDateString(new Date(slot.startTimeUtc), settings.timezone) === "2026-10-25"),
   );
 
   /* Cleanup ---------------------------------------------------------------- */

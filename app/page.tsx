@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck2, Clock3, MapPin, ShieldCheck, Sparkles, Star } from "lucide-react";
 
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import { availabilityOverrides, availabilityRules, services } from "@/lib/db/schema";
 import { getTrainerSettings } from "@/lib/settings";
-import { initials } from "@/lib/utils";
+import { formatMoney, initials } from "@/lib/utils";
 import { todayInZone } from "@/lib/time";
 import { asc } from "drizzle-orm";
 
@@ -15,7 +16,8 @@ export const dynamic = "force-dynamic";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function cityFromTimezone(timezone: string) {
+function locationFromTimezone(timezone: string) {
+  if (timezone === "Europe/London") return "NW London, UK";
   const segment = timezone.split("/").pop() ?? timezone;
   return segment.replace(/_/g, " ");
 }
@@ -49,8 +51,10 @@ export default async function StorefrontPage() {
   const startingPrice = paidServices.length
     ? Math.min(...paidServices.map((service) => service.priceCents))
     : null;
+  const startingCurrency =
+    paidServices.find((service) => service.priceCents === startingPrice)?.currency ?? "gbp";
   const openLabel = openDaysLabel(openWeekdays);
-  const city = cityFromTimezone(settings.timezone);
+  const location = locationFromTimezone(settings.timezone);
 
   const overrideMap: Record<string, { isUnavailable: boolean; startTime: string | null; endTime: string | null }> = {};
   for (const override of overrides) {
@@ -71,7 +75,7 @@ export default async function StorefrontPage() {
 
       {/* Nav */}
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-8">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
               CS
@@ -93,8 +97,8 @@ export default async function StorefrontPage() {
 
       <main>
         {/* Hero */}
-        <section className="relative mx-auto max-w-6xl px-5 pt-14 pb-16 sm:pt-20 lg:pt-24">
-          <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl items-center px-8 py-12 sm:py-16 lg:py-10">
+          <div className="grid w-full items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 xl:gap-16">
             <div className="animate-rise">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="success" className="gap-2">
@@ -102,11 +106,11 @@ export default async function StorefrontPage() {
                   Now booking
                 </Badge>
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  {city} · {openLabel}
+                  {location} · {openLabel}
                 </span>
               </div>
 
-              <h1 className="font-display mt-6 text-[clamp(2.8rem,7.5vw,5.4rem)] leading-[0.93] font-semibold tracking-[-0.05em]">
+              <h1 className="font-display mt-6 text-[clamp(2.7rem,7.5vw,5.4rem)] leading-[0.93] font-semibold tracking-[-0.05em]">
                 Train with
                 <br />
                 <span className="text-primary">intent.</span>
@@ -128,12 +132,12 @@ export default async function StorefrontPage() {
                 </Button>
               </div>
 
-              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-[12px] text-muted-foreground">
+              <div className="mt-8 hidden flex-wrap items-center gap-x-6 gap-y-3 text-[12px] text-muted-foreground sm:flex">
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="size-3.5 text-primary" /> 1:1 only
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Clock3 className="size-3.5 text-primary" /> {startingPrice !== null ? `${openLabel} · from $${Math.round(startingPrice / 100)}` : "Flexible lengths"}
+                  <Clock3 className="size-3.5 text-primary" /> {startingPrice !== null ? `${openLabel} · from ${formatMoney(startingPrice, startingCurrency)}` : "Flexible lengths"}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <CalendarCheck2 className="size-3.5 text-primary" /> Instant confirmation
@@ -141,69 +145,60 @@ export default async function StorefrontPage() {
               </div>
             </div>
 
-            {/* Portrait card */}
-            <div className="relative mx-auto w-full max-w-sm animate-rise [animation-delay:120ms]">
-              <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/[0.06] blur-2xl" />
-              <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
-                <div className="relative aspect-[4/5] overflow-hidden bg-[linear-gradient(150deg,#26262b,#101013_60%)]">
-                  {settings.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={settings.avatarUrl}
-                      alt={settings.name}
-                      className="size-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex size-full flex-col items-center justify-center gap-3">
-                      <div className="absolute inset-0 grain-overlay" />
-                      <span className="font-display text-[6rem] leading-none font-semibold tracking-[-0.06em] text-foreground/10">
-                        {initials(settings.name)}
-                      </span>
-                      <div className="relative rounded-full border border-border bg-background/70 px-4 py-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur">
-                        {settings.name}
-                      </div>
-                    </div>
-                  )}
+            {/* 16:9 hero image */}
+            <div className="relative animate-rise [animation-delay:120ms]">
+              <div aria-hidden className="absolute -inset-5 -z-10 rounded-[2.5rem] bg-primary/[0.065] blur-2xl" />
+              <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-[0_40px_90px_-50px_rgba(0,0,0,0.95)]">
+                <div className="relative aspect-video overflow-hidden bg-[linear-gradient(150deg,#26262b,#101013_60%)]">
+                  <Image
+                    src="/hero-trainer.jpg"
+                    alt={`${settings.name} training with a cable machine`}
+                    fill
+                    priority
+                    quality={85}
+                    sizes="(min-width: 1024px) 34rem, calc(100vw - 4rem)"
+                    className="object-cover"
+                  />
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
                   <div className="absolute left-4 top-4">
                     <span className="rounded-full border border-white/15 bg-black/45 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-white/80 backdrop-blur">
-                      {city}
+                      {location}
                     </span>
                   </div>
+                  {freeIntro && (
+                    <div className="absolute bottom-4 left-4 hidden w-52 rounded-2xl border border-white/10 bg-black/55 p-3.5 shadow-2xl backdrop-blur-md sm:block">
+                      <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">
+                        Start here
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                        <span className="text-[12px] font-medium text-white">{freeIntro.title}</span>
+                        <Badge variant="success" className="text-[9px]">Free</Badge>
+                      </div>
+                      <p className="mt-1 text-[10px] leading-relaxed text-white/60">
+                        {freeIntro.durationMins} minutes, no pressure.
+                      </p>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center justify-between gap-3 p-4">
+                <div className="flex items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{settings.name}</p>
                     <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                       {settings.timezone.replace("_", " ")}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[10px] font-medium text-primary">
+                  <div className="flex shrink-0 items-center gap-1 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[10px] font-medium text-primary">
                     <Star className="size-3 fill-current" /> Verified coach
                   </div>
                 </div>
               </div>
-
-              {freeIntro && (
-                <div className="absolute -bottom-5 -left-3 hidden w-52 rounded-2xl border border-border bg-card/95 p-3.5 shadow-2xl backdrop-blur sm:block">
-                  <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                    Start here
-                  </div>
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="text-[12px] font-medium">{freeIntro.title}</span>
-                    <Badge variant="success" className="text-[9px]">Free</Badge>
-                  </div>
-                  <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
-                    {freeIntro.durationMins} minutes, no pressure.
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         </section>
 
         {/* Marquee-ish strip */}
         <div className="border-y border-border bg-white/[0.015]">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-border px-5 sm:grid-cols-4">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-border px-8 sm:grid-cols-4">
             {[
               { value: "1:1", label: "Never a group class" },
               { value: "0", label: "Membership lock-ins" },
@@ -244,7 +239,7 @@ export default async function StorefrontPage() {
         />
 
         {/* Approach */}
-        <section id="approach" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <section id="approach" className="mx-auto max-w-6xl scroll-mt-20 px-8 py-20">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div>
               <span className="label-mono">The approach</span>
@@ -266,7 +261,7 @@ export default async function StorefrontPage() {
                 <div>
                   <div className="text-sm font-medium">{settings.name}</div>
                   <div className="text-[11px] text-muted-foreground">
-                    Personal trainer · {city}
+                    Personal trainer · {location}
                   </div>
                 </div>
               </div>
@@ -307,7 +302,7 @@ export default async function StorefrontPage() {
 
         {/* FAQ */}
         <section id="faq" className="border-t border-border bg-white/[0.012]">
-          <div className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+          <div className="mx-auto max-w-6xl scroll-mt-20 px-8 py-20">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
               <div>
                 <span className="label-mono">Good to know</span>
@@ -359,13 +354,13 @@ export default async function StorefrontPage() {
       </main>
 
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-8 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
               CS
             </span>
             <span className="text-[12px] text-muted-foreground">
-              © {new Date().getFullYear()} {settings.name} · {city}
+              © {new Date().getFullYear()} {settings.name} · {location}
             </span>
           </div>
           <div className="flex items-center gap-5 text-[11px] text-muted-foreground">

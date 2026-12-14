@@ -306,7 +306,7 @@ export function BookingExperience({
 
   if (services.length === 0) {
     return (
-      <section id="book" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+      <section id="book" className="mx-auto max-w-6xl scroll-mt-20 px-8 py-20">
         <div className="rounded-3xl border border-dashed border-border px-6 py-20 text-center">
           <CalendarDays className="mx-auto size-7 text-muted-foreground/50" />
           <h2 className="font-display mt-4 text-2xl font-semibold tracking-tight">Booking opens soon.</h2>
@@ -321,7 +321,7 @@ export function BookingExperience({
   return (
     <>
       {/* Sessions */}
-      <section id="sessions" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+      <section id="sessions" className="mx-auto max-w-6xl scroll-mt-20 px-8 py-20">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="label-mono">Sessions</span>
@@ -396,7 +396,7 @@ export function BookingExperience({
       </section>
 
       {/* Booking panel */}
-      <section id="book" className="mx-auto max-w-6xl scroll-mt-16 px-5 pb-24">
+      <section id="book" className="mx-auto max-w-6xl scroll-mt-16 px-8 pb-24">
         <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card/65 shadow-2xl">
           <div className="flex flex-col gap-3 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
             <div>

@@ -15,7 +15,7 @@ export const timezoneSchema = z
   .trim()
   .min(1)
   .max(64)
-  .refine(isValidTimeZone, "Use an IANA timezone such as America/New_York");
+  .refine(isValidTimeZone, "Use an IANA timezone such as Europe/London");
 
 const hhmm = z
   .string()
@@ -85,8 +85,8 @@ export const serviceSchema = z.object({
     .number()
     .int()
     .refine((value) => [15, 30, 45, 60, 90].includes(value), "Choose 15, 30, 45, 60 or 90 minutes"),
-  priceDollars: z.coerce.number().min(0, "Price cannot be negative").max(100_000),
-  currency: z.string().trim().toLowerCase().length(3).default("usd"),
+  pricePounds: z.coerce.number().min(0, "Price cannot be negative").max(100_000),
+  currency: z.string().trim().toLowerCase().length(3).default("gbp"),
   bufferMins: z.coerce.number().int().min(0).max(120),
   locationType: z.enum(["IN_PERSON", "VIRTUAL", "PHONE"]),
   locationDetails: z.preprocess(emptyToUndefined, z.string().trim().max(300).optional()),

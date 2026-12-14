@@ -5,9 +5,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** $1,250.00 */
-export function formatMoney(cents: number, currency = "usd") {
-  return new Intl.NumberFormat("en-US", {
+/** £1,250.00 */
+export function formatMoney(cents: number, currency = "gbp") {
+  return new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: currency.toUpperCase(),
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,

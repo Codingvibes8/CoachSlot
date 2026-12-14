@@ -43,7 +43,7 @@ export const trainerSettings = pgTable("trainer_settings", {
   headline: text("headline").notNull().default(""),
   bio: text("bio").notNull().default(""),
   avatarUrl: text("avatar_url"),
-  timezone: text("timezone").notNull().default("America/New_York"),
+  timezone: text("timezone").notNull().default("Europe/London"),
   cancellationWindowHours: integer("cancellation_window_hours").notNull().default(24),
   minNoticeHours: integer("min_notice_hours").notNull().default(2),
   /** Granularity of generated start times, in minutes. */
@@ -73,7 +73,7 @@ export const services = pgTable(
     description: text("description").notNull().default(""),
     durationMins: integer("duration_mins").notNull(),
     priceCents: integer("price_cents").notNull().default(0),
-    currency: text("currency").notNull().default("usd"),
+    currency: text("currency").notNull().default("gbp"),
     bufferMins: integer("buffer_mins").notNull().default(10),
     locationType: locationTypeEnum("location_type").notNull().default("IN_PERSON"),
     locationDetails: text("location_details"),
@@ -164,7 +164,7 @@ export const bookings = pgTable(
 
     status: bookingStatusEnum("status").notNull().default("PENDING"),
     amountCents: integer("amount_cents").notNull().default(0),
-    currency: text("currency").notNull().default("usd"),
+    currency: text("currency").notNull().default("gbp"),
 
     stripeSessionId: text("stripe_session_id"),
     stripePaymentIntentId: text("stripe_payment_intent_id"),

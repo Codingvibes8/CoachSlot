@@ -3,6 +3,7 @@
 import { CalendarCheck2, Loader2, Save, ShieldCheck, Sparkles, Unplug } from "lucide-react";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { ActionToast, FieldError } from "@/components/admin/action-toast";
 import { Badge } from "@/components/ui/badge";
@@ -195,9 +196,17 @@ function GoogleCalendarCard({ google }: { google: GoogleState }) {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("google") === "connected") {
-      router.replace("/admin/settings");
-    }
+    const result = params.get("google");
+    if (!result) return;
+
+    if (result === "connected") toast.success("Google Calendar connected.");
+    else if (result === "denied") toast.error("Google Calendar connection was cancelled.");
+    else if (result === "unconfigured")
+      toast.error("Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable Google Calendar.");
+    else if (result === "error")
+      toast.error("Google Calendar could not be connected. Check the server logs.");
+
+    router.replace("/admin/settings");
   }, [router]);
 
   return (

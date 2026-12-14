@@ -1,4 +1,0 @@
-﻿ADMIN_A='\$2b\$12\$abc'
-ADMIN_B="$2b$12$abc"
-ADMIN_C='$2b$12$abc'
-ADMIN_D=$$2b$$12$$abc

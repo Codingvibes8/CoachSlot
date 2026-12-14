@@ -188,11 +188,18 @@ export async function createGuestBooking(input: {
   const busy = await googleBusyFor(settings, new Date(start.getTime() - 24 * 60 * 60_000), dayEnd);
 
   // Fast pre-check for a friendly error before opening a transaction.
-  await assertSlotAvailable(
-    { serviceId: service.id, startTimeUtc: start, now },
-    db,
-    { settings, service },
-  );
+  try {
+    await assertSlotAvailable(
+      { serviceId: service.id, startTimeUtc: start, now },
+      db,
+      { settings, service },
+    );
+  } catch (error) {
+    if (error instanceof SlotUnavailableError) {
+      throw new BookingError("SLOT_UNAVAILABLE", error.message, 409);
+    }
+    throw error;
+  }
 
   const manageToken = generateManageToken();
   const holdExpiresAt = isPaid ? holdExpiryFrom(now) : null;
